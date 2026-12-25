@@ -1,0 +1,12 @@
+{
+  "redirectUrl": "",
+  "badge": "✨ Yeni Yıl Hatırası",
+  "title": "Mutlu Yıllar!",
+  "subtitle": "Yeni yılın sağlık, huzur, neşe ve sıcacık sürprizlerle dolsun.",
+  "message": "3D yılbaşı ağacının tepesindeki QR koddan ulaştığın bu sayfa her zaman senin için burada. Aşağıdaki düğmeden etkileşimli 3D sahneye geçip ağacın etrafında 360° dönebilir, hediyeleri ve ışıkları keşfedebilirsin.",
+  "ctaText": "🎄 3D Yılbaşı Sahnesini Aç",
+  "ctaUrl": "./3d/",
+  "secondaryText": "",
+  "secondaryUrl": "",
+  "footerNote": "Kalıcı QR sayfası · Mesajı veya yönlendirmeyi dilediğin zaman config.json dosyasından değiştirebilirsin."
+}

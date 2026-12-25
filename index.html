@@ -1,0 +1,449 @@
+<!doctype html>
+<!--
+  Kalıcı Düzenlenebilir Yılbaşı QR Hedef Sayfası
+  ==============================================
+  Bu sayfanın adresi (https://adembil512-jpg.github.io/qr/) QR kodun içine kalıcı olarak gömülüdür.
+  QR kodu hiç değiştirmeden içeriği güncellemek veya başka bir adrese yönlendirmek için
+  aynı klasördeki `config.json` dosyasını düzenlemeniz yeterlidir:
+
+  - Başka bir siteye anında yönlendirmek için:
+    "redirectUrl": "https://ornek-adres.com"
+  - Yönlendirmeyi kapatıp bu yılbaşı kartını göstermek için:
+    "redirectUrl": ""
+  - Kart metinlerini değiştirmek için:
+    "badge", "title", "subtitle", "message", "ctaText", "ctaUrl",
+    "secondaryText", "secondaryUrl", "footerNote" alanlarını düzenleyin.
+-->
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071124" />
+  <meta name="description" content="🎄 Mutlu Yıllar! 3D Yılbaşı QR sürpriz sayfası." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="🎄 Mutlu Yıllar! — 3D Yılbaşı QR" />
+  <meta property="og:description" content="Yeni yılın sağlık, huzur ve neşeyle dolsun. Etkileşimli 3D yılbaşı ağacı QR sahnesini keşfet!" />
+  <meta property="og:image" content="https://adembil512-jpg.github.io/qr/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>🎄 Mutlu Yıllar!</title>
+  <style>
+    :root {
+      --bg-top: #040917;
+      --bg-mid: #0c1f38;
+      --bg-bot: #1a243b;
+      --card-bg: rgba(12, 24, 44, 0.70);
+      --card-border: rgba(255, 223, 152, 0.28);
+      --gold: #f6ca67;
+      --gold-soft: #ffe7ad;
+      --crimson: #d93043;
+      --emerald: #1f8a52;
+      --text-main: #f8fafc;
+      --text-muted: rgba(226, 236, 248, 0.80);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 18%, #163254 0%, var(--bg-mid) 42%, var(--bg-top) 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -20% -10% auto -10%;
+      height: 62vh;
+      background:
+        radial-gradient(ellipse at 25% 35%, rgba(34, 168, 108, 0.18), transparent 60%),
+        radial-gradient(ellipse at 75% 28%, rgba(246, 198, 92, 0.16), transparent 58%),
+        radial-gradient(ellipse at 50% 10%, rgba(217, 48, 67, 0.12), transparent 52%);
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(24px, calc(16px + env(safe-area-inset-top)))
+        18px
+        max(28px, calc(18px + env(safe-area-inset-bottom)));
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 32px 24px 26px;
+      text-align: center;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 24px 64px rgba(2, 6, 16, 0.62),
+        inset 0 1px 0 rgba(255, 240, 204, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--crimson), var(--gold), var(--emerald), transparent);
+      opacity: 0.9;
+    }
+
+    .emblem {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 50% 30%, rgba(255, 224, 132, 0.24), rgba(16, 54, 40, 0.56));
+      border: 1px solid rgba(255, 221, 140, 0.38);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), 0 0 26px rgba(246, 202, 103, 0.22);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--gold-soft);
+      background: rgba(246, 202, 103, 0.13);
+      border: 1px solid rgba(246, 202, 103, 0.30);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 7vw, 2.55rem);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fffdf6 10%, #ffe39e 58%, #f5b947 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 1.02rem;
+      line-height: 1.5;
+      color: #eef5ff;
+      font-weight: 500;
+    }
+
+    .message {
+      margin: 0 0 24px;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: 16px;
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #1c1204;
+      background: linear-gradient(135deg, #ffe39b 0%, #f4be4c 52%, #e09928 100%);
+      box-shadow:
+        0 10px 28px rgba(244, 190, 76, 0.32),
+        inset 0 1px 0 rgba(255, 252, 238, 0.72);
+      transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 34px rgba(244, 190, 76, 0.44), inset 0 1px 0 rgba(255, 252, 238, 0.85);
+      filter: brightness(1.04);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 16px;
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #f4f7fb;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 230, 178, 0.24);
+      transition: background 0.2s ease, transform 0.16s ease;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    .hidden { display: none !important; }
+
+    .divider {
+      margin: 22px auto 14px;
+      height: 1px;
+      width: 76%;
+      background: linear-gradient(90deg, transparent, rgba(255, 224, 158, 0.28), transparent);
+    }
+
+    .footer-note {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(203, 218, 238, 0.62);
+    }
+
+    #redirectBanner {
+      text-align: center;
+      padding: 28px 20px;
+      font-size: 1rem;
+      color: var(--gold-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <main>
+    <article id="card" class="card">
+      <div class="emblem" aria-hidden="true">
+        <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,4 35.3,12.2 44,12.8 37.3,18.4 39.4,27 32,22.3 24.6,27 26.7,18.4 20,12.8 28.7,12.2" fill="#FFD65C"/>
+          <path d="M32 16 L45 31 H38 L49 44 H40 L52 56 H12 L24 44 H15 L26 31 H19 Z" fill="#1D7A44" stroke="#7AE0A4" stroke-opacity="0.35" stroke-width="1.2" stroke-linejoin="round"/>
+          <rect x="28.5" y="55" width="7" height="6" rx="1.5" fill="#7D4A26"/>
+          <circle cx="27" cy="36" r="2.4" fill="#F23847"/>
+          <circle cx="38" cy="40" r="2.4" fill="#FFD65C"/>
+          <circle cx="24" cy="49" r="2.6" fill="#FFD65C"/>
+          <circle cx="36" cy="50" r="2.6" fill="#F23847"/>
+          <circle cx="32" cy="27" r="2.1" fill="#FFF3D1"/>
+        </svg>
+      </div>
+
+      <div id="badge" class="badge">✨ Yeni Yıl Hatırası</div>
+      <h1 id="title">Mutlu Yıllar!</h1>
+      <p id="subtitle" class="subtitle">Yeni yılın sağlık, huzur, neşe ve sıcacık sürprizlerle dolsun.</p>
+      <p id="message" class="message">
+        3D yılbaşı ağacının tepesindeki QR koddan ulaştığın bu sayfa her zaman senin için burada.
+        Aşağıdaki düğmeden etkileşimli 3D sahneye geçip ağacın etrafında 360° dönebilir, hediyeleri ve ışıkları keşfedebilirsin.
+      </p>
+
+      <div class="actions">
+        <a id="ctaBtn" class="btn-primary" href="./3d/">🎄 3D Yılbaşı Sahnesini Aç</a>
+        <a id="secondaryBtn" class="btn-secondary hidden" href="#"></a>
+      </div>
+
+      <div class="divider" aria-hidden="true"></div>
+      <p id="footerNote" class="footer-note">
+        Kalıcı QR sayfası · Mesajı veya yönlendirmeyi dilediğin zaman config.json dosyasından değiştirebilirsin.
+      </p>
+    </article>
+
+    <div id="redirectBanner" class="card hidden" role="status" aria-live="polite">
+      ✨ Yönlendiriliyorsunuz...
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      function parseSafeHttpUrl(raw) {
+        if (typeof raw !== "string") return null;
+        const trimmed = raw.trim();
+        if (!trimmed) return null;
+        try {
+          const parsed = new URL(trimmed, window.location.href);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return parsed.href;
+          }
+        } catch (_err) {
+          return null;
+        }
+        return null;
+      }
+
+      function isStrictExternalHttpUrl(raw) {
+        if (typeof raw !== "string") return null;
+        const trimmed = raw.trim();
+        if (!/^https?:\/\//i.test(trimmed)) return null;
+        try {
+          const parsed = new URL(trimmed);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return parsed.href;
+          }
+        } catch (_err) {
+          return null;
+        }
+        return null;
+      }
+
+      async function loadConfig() {
+        try {
+          const res = await fetch(`./config.json?v=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) return;
+          const cfg = await res.json();
+          if (!cfg || typeof cfg !== "object") return;
+
+          // 1. Instant permanent redirect if config.redirectUrl is a valid http(s):// URL
+          const redirectTarget = isStrictExternalHttpUrl(cfg.redirectUrl);
+          if (redirectTarget) {
+            document.getElementById("card").classList.add("hidden");
+            document.getElementById("redirectBanner").classList.remove("hidden");
+            window.location.replace(redirectTarget);
+            return;
+          }
+
+          // 2. Otherwise populate festive card fields safely via textContent
+          const setText = (id, val) => {
+            if (typeof val === "string" && val.trim()) {
+              const el = document.getElementById(id);
+              if (el) el.textContent = val.trim();
+            }
+          };
+
+          setText("badge", cfg.badge);
+          setText("title", cfg.title);
+          if (typeof cfg.title === "string" && cfg.title.trim()) {
+            document.title = `🎄 ${cfg.title.trim()}`;
+          }
+          setText("subtitle", cfg.subtitle);
+          setText("message", cfg.message);
+          setText("footerNote", cfg.footerNote);
+
+          const ctaBtn = document.getElementById("ctaBtn");
+          if (ctaBtn) {
+            if (typeof cfg.ctaText === "string" && cfg.ctaText.trim()) {
+              ctaBtn.textContent = cfg.ctaText.trim();
+            }
+            const ctaHref = parseSafeHttpUrl(cfg.ctaUrl);
+            if (ctaHref) ctaBtn.setAttribute("href", cfg.ctaUrl.trim());
+          }
+
+          const secBtn = document.getElementById("secondaryBtn");
+          const secHref = parseSafeHttpUrl(cfg.secondaryUrl);
+          if (secBtn && typeof cfg.secondaryText === "string" && cfg.secondaryText.trim() && secHref) {
+            secBtn.textContent = cfg.secondaryText.trim();
+            secBtn.setAttribute("href", cfg.secondaryUrl.trim());
+            secBtn.classList.remove("hidden");
+          }
+        } catch (_err) {
+          // Graceful fallback: keep default Turkish holiday greeting visible
+        }
+      }
+
+      loadConfig();
+
+      // Subtle lightweight winter snowfall canvas (respects prefers-reduced-motion)
+      const canvas = document.getElementById("snowCanvas");
+      const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!ctx || reducedMotion) return;
+
+      let width = 0;
+      let height = 0;
+      const flakes = [];
+      const COUNT = 54;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // Deterministic PRNG for clean initial flake distribution
+      let seed = 20260101;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      for (let i = 0; i < COUNT; i++) {
+        flakes.push({
+          x: rand() * width,
+          y: rand() * height,
+          r: 1.1 + rand() * 2.4,
+          vy: 14 + rand() * 24,
+          vx: (rand() - 0.5) * 12,
+          phase: rand() * Math.PI * 2,
+          alpha: 0.22 + rand() * 0.55,
+        });
+      }
+
+      let last = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.y += f.vy * dt;
+          f.x += (f.vx + Math.sin(now * 0.0007 + f.phase) * 10) * dt;
+          if (f.y > height + 8) {
+            f.y = -8;
+            f.x = (f.x + width) % width;
+          }
+          if (f.x < -8) f.x = width + 8;
+          if (f.x > width + 8) f.x = -8;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(240, 248, 255, ${f.alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
