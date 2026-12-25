@@ -3,19 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#050b1a" />
+  <meta name="theme-color" content="#0c1424" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Yukarıdan okutulabilen gerçek QR kod, yanlardan 360° keşfedilen 3B yılbaşı ağacı, hediyeler ve kalpler." />
+  <meta name="description" content="Hilesiz, gerçek 3D baskıya uygun renkli 3D QR Yılbaşı Ağacı — üstten okunan gerçek QR, yandan renkli yılbaşı ağacı, doğrudan .3MF ve .STL indir." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="3D Yılbaşı QR — Yukarıdan Okut, Yanlardan Keşfet" />
-  <meta property="og:description" content="Yukarıdan kamerayla okut, yanlardan 360° yılbaşı ağacı, hediyeler ve parlayan kalpleri keşfet." />
+  <meta property="og:title" content="Fiziksel 3D Baskı QR Yılbaşı Ağacı" />
+  <meta property="og:description" content="Sıfır shader hilesi: üstten gerçek QR okuyan, yandan renkli katlı yılbaşı ağacı olan 3D basılabilir model (.3MF & .STL)." />
   <meta property="og:image" content="https://adembil512-jpg.github.io/qr/3d/preview.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="3D Yılbaşı QR — Yukarıdan Okut, Yanlardan Keşfet" />
-  <meta name="twitter:description" content="Yukarıdan okutulabilen 3B optik yanılsamalı yılbaşı QR heykeli." />
-  <meta name="twitter:image" content="https://adembil512-jpg.github.io/qr/3d/preview.png" />
-  <title>3D Yılbaşı QR — Yukarıdan Okut, Yanlardan Keşfet</title>
+  <title>Fiziksel 3D Baskı QR Yılbaşı Ağacı</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E" />
   <script type="importmap">
   {
@@ -26,10 +21,7 @@
   }
   </script>
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -38,8 +30,8 @@
       height: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: #050b1a;
-      color: #f8f5ef;
+      background: #0c1424;
+      color: #f4f7fb;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
       user-select: none;
       -webkit-user-select: none;
@@ -52,20 +44,17 @@
       touch-action: none;
       cursor: grab;
     }
-    canvas:active {
-      cursor: grabbing;
-    }
+    canvas:active { cursor: grabbing; }
 
     body.clean-mode #topHeader,
-    body.clean-mode #scanHint,
-    body.clean-mode #controlDock {
+    body.clean-mode #controlDock,
+    body.clean-mode #toast {
       display: none !important;
     }
 
-    /* Top floating glassmorphic header pill */
     #topHeader {
       position: fixed;
-      top: max(14px, calc(10px + env(safe-area-inset-top)));
+      top: max(12px, calc(8px + env(safe-area-inset-top)));
       left: 50%;
       transform: translateX(-50%);
       z-index: 20;
@@ -75,16 +64,15 @@
       gap: 3px;
       padding: 8px 18px 9px;
       border-radius: 999px;
-      background: rgba(8, 16, 32, 0.56);
-      border: 1px solid rgba(255, 224, 170, 0.24);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 245, 224, 0.14);
+      background: rgba(12, 20, 36, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       pointer-events: none;
       max-width: calc(100vw - 24px);
       text-align: center;
-      transition: opacity 0.36s ease, transform 0.36s ease;
-      will-change: opacity, transform;
+      transition: opacity 0.28s ease, transform 0.28s ease;
     }
 
     #topHeader.faded {
@@ -93,119 +81,93 @@
       visibility: hidden;
     }
 
-    #topHeader.no-transition,
-    #scanHint.no-transition,
-    #controlDock.no-transition {
-      transition: none !important;
-    }
+    #topHeader.no-transition { transition: none !important; }
 
     .header-title {
       font-size: 14px;
       font-weight: 650;
-      letter-spacing: 0.03em;
-      color: #fff6e4;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
       line-height: 1.15;
       white-space: nowrap;
     }
 
-    .header-hint {
+    .header-sub {
       font-size: 11.5px;
-      font-weight: 400;
-      letter-spacing: 0.02em;
-      color: rgba(218, 232, 252, 0.80);
+      color: rgba(203, 218, 238, 0.84);
       line-height: 1.15;
       white-space: nowrap;
     }
 
-    /* Subtle QR scan hint positioned strictly outside the white quiet zone */
-    #scanHint {
+    #toast {
       position: fixed;
-      bottom: max(58px, calc(54px + env(safe-area-inset-bottom)));
+      bottom: max(76px, calc(72px + env(safe-area-inset-bottom)));
       left: 50%;
-      transform: translateX(-50%) translateY(6px);
-      z-index: 18;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 11px;
+      transform: translateX(-50%) translateY(8px);
+      z-index: 25;
+      padding: 8px 16px;
       border-radius: 999px;
-      background: rgba(8, 16, 32, 0.52);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: rgba(232, 241, 255, 0.86);
-      font-size: 11px;
+      background: rgba(16, 42, 28, 0.90);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #ecfdf5;
+      font-size: 12.5px;
       font-weight: 500;
-      letter-spacing: 0.02em;
-      line-height: 1.2;
       white-space: nowrap;
-      text-decoration: none;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.34s ease, transform 0.34s ease;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
     }
 
-    #scanHint.visible {
+    #toast.visible {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
-      pointer-events: auto;
     }
 
-    #scanHint:hover {
-      border-color: rgba(255, 224, 168, 0.45);
-      color: #fff8ea;
-    }
-
-    /* Compact bottom glassmorphic control dock */
     #controlDock {
       position: fixed;
-      bottom: max(10px, calc(8px + env(safe-area-inset-bottom)));
+      bottom: max(12px, calc(10px + env(safe-area-inset-bottom)));
       left: 50%;
       transform: translateX(-50%);
       z-index: 22;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-wrap: nowrap;
       gap: 6px;
-      padding: 5px 7px;
+      padding: 6px 8px;
       border-radius: 999px;
-      background: rgba(8, 16, 32, 0.62);
-      border: 1px solid rgba(255, 224, 170, 0.24);
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 246, 224, 0.14);
+      background: rgba(12, 20, 36, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.44);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      max-width: calc(100vw - 20px);
-      transition: background 0.32s ease, border-color 0.32s ease, opacity 0.32s ease;
-    }
-
-    #controlDock.qr-focus {
-      background: rgba(6, 12, 24, 0.56);
-      border-color: rgba(255, 255, 255, 0.16);
+      max-width: calc(100vw - 16px);
     }
 
     .dock-group {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .dock-sep {
       width: 1px;
       height: 20px;
-      background: rgba(255, 232, 192, 0.18);
+      background: rgba(255, 255, 255, 0.14);
       margin: 0 2px;
       flex-shrink: 0;
     }
 
     .dock-btn {
       appearance: none;
-      border: 1px solid rgba(255, 232, 196, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.06);
-      color: rgba(248, 244, 236, 0.94);
-      font: 550 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      letter-spacing: 0.015em;
-      padding: 9px 13px;
+      color: #f1f5f9;
+      font: 550 12.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      letter-spacing: 0.01em;
+      padding: 9px 12px;
       border-radius: 999px;
       white-space: nowrap;
       text-decoration: none;
@@ -214,143 +176,87 @@
       justify-content: center;
       gap: 5px;
       cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease, color 0.2s ease;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
     }
 
     .dock-btn:hover {
-      background: rgba(255, 232, 188, 0.16);
-      border-color: rgba(255, 224, 168, 0.44);
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.34);
       color: #ffffff;
     }
 
-    .dock-btn:active {
-      transform: scale(0.95);
-    }
+    .dock-btn:active { transform: scale(0.95); }
 
     .dock-btn.active {
-      border-color: rgba(255, 214, 134, 0.78);
-      background: linear-gradient(135deg, rgba(214, 146, 48, 0.34), rgba(164, 42, 56, 0.34));
-      box-shadow: 0 0 16px rgba(255, 194, 92, 0.28), inset 0 1px 0 rgba(255, 246, 224, 0.34);
-      color: #fff9ec;
+      border-color: rgba(74, 222, 128, 0.72);
+      background: linear-gradient(135deg, rgba(22, 132, 68, 0.48), rgba(14, 82, 44, 0.54));
+      color: #ecfdf5;
     }
 
     .dock-btn.active-qr {
-      border-color: rgba(162, 226, 255, 0.78);
-      background: linear-gradient(135deg, rgba(56, 138, 206, 0.38), rgba(26, 72, 132, 0.44));
-      box-shadow: 0 0 16px rgba(120, 202, 255, 0.26), inset 0 1px 0 rgba(226, 246, 255, 0.34);
-      color: #f4fbff;
+      border-color: rgba(125, 211, 252, 0.78);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.42), rgba(29, 78, 216, 0.48));
+      color: #f0f9ff;
     }
 
     .dock-btn.active-toggle {
-      border-color: rgba(112, 232, 164, 0.72);
-      background: linear-gradient(135deg, rgba(28, 132, 74, 0.38), rgba(16, 78, 46, 0.46));
-      box-shadow: 0 0 14px rgba(84, 218, 142, 0.24), inset 0 1px 0 rgba(206, 255, 226, 0.30);
-      color: #effff5;
+      border-color: rgba(250, 204, 21, 0.72);
+      background: rgba(202, 138, 4, 0.34);
+      color: #fefce8;
     }
 
-    /* Mobile portrait (e.g. 390x844): clean 2-row centered pill dock, zero horizontal overflow */
-    @media (max-width: 560px) {
-      #topHeader {
-        padding: 7px 14px 8px;
-      }
-      .header-title {
-        font-size: 13px;
-      }
-      .header-hint {
-        font-size: 11px;
-      }
+    .dock-btn.btn-print {
+      border-color: rgba(251, 191, 36, 0.50);
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.32), rgba(180, 83, 9, 0.36));
+      color: #fffbeb;
+    }
 
+    .dock-btn.btn-print:hover {
+      border-color: rgba(251, 191, 36, 0.85);
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.50), rgba(180, 83, 9, 0.54));
+    }
+
+    @media (max-width: 780px) {
       #controlDock {
+        border-radius: 20px;
         flex-direction: column;
-        gap: 6px;
-        padding: 7px 9px;
-        border-radius: 22px;
-        width: auto;
-        max-width: calc(100vw - 20px);
+        gap: 5px;
+        padding: 6px 8px;
       }
-
-      .dock-sep {
-        display: none;
-      }
-
-      .dock-group {
-        gap: 6px;
-        flex-wrap: nowrap;
-      }
-
-      .dock-btn {
-        font-size: 12.5px;
-        padding: 8px 12px;
-      }
-
-      #scanHint {
-        bottom: max(104px, calc(100px + env(safe-area-inset-bottom)));
-        font-size: 11px;
-      }
-    }
-
-    /* Extra narrow mobile fallback (<= 340px) */
-    @media (max-width: 340px) {
+      .dock-sep { display: none; }
       .dock-btn {
         font-size: 11.5px;
-        padding: 7px 9px;
+        padding: 8px 10px;
       }
-      .dock-group {
-        gap: 4px;
-      }
-    }
-
-    /* Short landscape phone (e.g. 844x390): stay single compact row and hide scanHint */
-    @media (max-height: 460px) {
-      #topHeader {
-        top: 8px;
-        padding: 5px 12px;
-        flex-direction: row;
-        gap: 10px;
-      }
-      .header-title {
-        font-size: 12px;
-      }
-      .header-hint {
-        font-size: 11px;
-      }
-      #scanHint {
-        display: none !important;
-      }
-      #controlDock {
-        bottom: 8px;
-        flex-direction: row;
-        border-radius: 999px;
-        padding: 4px 6px;
-        gap: 4px;
-      }
-      .dock-btn {
+      .header-title { font-size: 13px; }
+      .header-sub { font-size: 10.5px; }
+      #toast {
+        bottom: max(106px, calc(102px + env(safe-area-inset-bottom)));
         font-size: 11.5px;
-        padding: 6px 10px;
       }
     }
   </style>
 </head>
 <body>
-  <header id="topHeader" aria-live="polite">
-    <div class="header-title">🎄 3D Yılbaşı QR</div>
-    <div class="header-hint">Yukarıdan okut · Etrafına 360° dön</div>
+  <header id="topHeader">
+    <div class="header-title">🎄 Fiziksel 3D Baskı QR Yılbaşı Ağacı</div>
+    <div id="paletteInfo" class="header-sub">4 Renk AMS (Tek AMS) · 120×120×62.8 mm · Sıfır hile</div>
   </header>
 
-  <a id="scanHint" href="https://adembil512-jpg.github.io/qr/" target="_blank" rel="noopener noreferrer">
-    Telefon kameranı tut veya dokun
-  </a>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-  <nav id="controlDock" aria-label="Sahne kontrolleri">
+  <nav id="controlDock" aria-label="3D QR Ağaç Kontrolleri">
     <div class="dock-group">
-      <button id="btnQr" class="dock-btn" type="button" aria-pressed="false">📱 QR Okut</button>
-      <button id="btnTree" class="dock-btn active" type="button" aria-pressed="true">🎄 3D Ağaç</button>
+      <button id="btnQr" class="dock-btn" type="button" title="Yukarıdan fiziksel QR tarama açısı">📱 Üstten QR</button>
+      <button id="btnTree" class="dock-btn active" type="button" title="Yandan 3D yılbaşı ağacı görünümü">🎄 Yandan Ağaç</button>
+      <button id="btnOrbit" class="dock-btn" type="button" title="360° otomatik döndürme">🔄 Döndür</button>
+      <button id="btnPalette" class="dock-btn" type="button" title="Gerçek 3D baskı filament renk paleti">🎨 4 Renk</button>
     </div>
     <span class="dock-sep" aria-hidden="true"></span>
     <div class="dock-group">
-      <button id="btnOrbit" class="dock-btn" type="button" aria-pressed="false">🔄 Döndür</button>
-      <a id="btnSite" class="dock-btn" href="https://adembil512-jpg.github.io/qr/" target="_blank" rel="noopener noreferrer">🔗 Siteye Git</a>
-      <button id="btnAudio" class="dock-btn" type="button" aria-pressed="false">🎵 Ses</button>
+      <button id="btn3mf" class="dock-btn btn-print" type="button" title="Bambu Studio / PrusaSlicer çok renkli 3MF indir">⬇ .3MF (Renkli)</button>
+      <button id="btnStl" class="dock-btn btn-print" type="button" title="Tek parça katı STL indir">⬇ .STL</button>
+      <a id="btnSite" class="dock-btn" href="https://adembil512-jpg.github.io/qr/" target="_blank" rel="noopener noreferrer" title="QR kodun açtığı kalıcı hedef site">🔗 Hedef Site</a>
     </div>
   </nav>
 

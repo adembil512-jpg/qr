@@ -358,8 +358,9 @@ function evaluatePenalty(modules, size) {
  * Encode `text` into a spec-compliant ISO/IEC 18004 QR Code (Versions 1..6, Byte mode).
  * @param {string} text
  * @param {"L"|"M"|"Q"|"H"} [eccLevel="M"]
+ * @param {number|null} [forcedMask=null] Optional valid ISO mask (0..7) to select explicitly
  */
-export function encodeQR(text, eccLevel = "M") {
+export function encodeQR(text, eccLevel = "M", forcedMask = null) {
   const level = String(eccLevel).toUpperCase();
   if (!(level in ECC_FORMAT_BITS)) {
     throw new Error(`Unsupported ECC level: ${eccLevel}. Expected L, M, Q, or H.`);
@@ -491,12 +492,17 @@ export function encodeQR(text, eccLevel = "M") {
     upward = !upward;
   }
 
-  // 7. Evaluate all 8 mask patterns and pick lowest ISO penalty score
+  // 7. Evaluate mask patterns (all 8 by default, or an explicit valid ISO mask 0..7)
   let bestMask = 0;
   let bestPenalty = Infinity;
   let bestModules = null;
 
-  for (let m = 0; m < 8; m++) {
+  const maskIndices =
+    forcedMask !== null && Number.isInteger(forcedMask) && forcedMask >= 0 && forcedMask <= 7
+      ? [forcedMask]
+      : [0, 1, 2, 3, 4, 5, 6, 7];
+
+  for (const m of maskIndices) {
     const candidate = cloneBoolGrid(baseModules);
     const maskFn = MASK_FNS[m];
     for (let r = 0; r < size; r++) {
